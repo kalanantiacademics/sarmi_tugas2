@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Pengumpulan Tugas RPP</title>
+    <style>
+        /* Mengimpor Font dari Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
+
+        /* Variabel Warna Sesuai Desain */
+        :root {
+            --primary-blue: #3030ff;
+            --accent-green: #d4ff00;
+            --background-light: #eaffc0;
+            --text-dark: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --border-light: #e0e0e0;
+            --error-red: #d93025;
+        }
+
+        /* Gaya Dasar Halaman */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-dark);
+            box-sizing: border-box;
+            overflow-x: hidden;
+            position: relative; 
+            isolation: isolate;
+        }
+
+        /* Menambahkan motif background seperti di halaman lain */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("aset/motif.png"); 
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Overlay untuk status loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .loading-overlay.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Kontainer Utama Formulir */
+        .form-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hiasan Bintang di Sekitar Kontainer */
+        .form-container::before,
+        .form-container::after {
+            content: '';
+            position: absolute;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0L49.4281 30.5719L80 40L49.4281 49.4281L40 80L30.5719 49.4281L0 40L30.5719 30.5719L40 0Z' fill='%23d4ff00'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: contain;
+            z-index: -1;
+            animation: spin 25s linear infinite;
+        }
+
+        .form-container::before {
+            width: 90px;
+            height: 90px;
+            top: -35px;
+            left: -40px;
+        }
+
+        .form-container::after {
+            width: 60px;
+            height: 60px;
+            bottom: -25px;
+            right: -30px;
+            animation-duration: 18s;
+            animation-direction: reverse;
+        }
+
+        /* Judul Formulir */
+        .form-title {
+            color: var(--primary-blue);
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            position: relative;
+        }
+        
+        /* Deskripsi di bawah judul */
+        .form-description {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        /* Hiasan Bintang di Dekat Judul */
+        .form-title::before {
+             content: '';
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0L49.4281 30.5719L80 40L49.4281 49.4281L40 80L30.5719 49.4281L0 40L30.5719 30.5719L40 0Z' fill='%233030ff'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: contain;
+            top: -25px;
+            right: -15px;
+            animation: spin 20s linear infinite;
+        }
+
+        /* Grup Input (Label + Input Field) */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--primary-blue);
+        }
+
+        /* Gaya untuk Input Text, Email, dan Select */
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            background-color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        /* Gaya khusus untuk input file */
+        .form-input[type="file"] {
+            padding: 12px;
+        }
+
+        .form-input[type="file"]::file-selector-button {
+            padding: 10px 15px;
+            margin-right: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary-blue);
+            color: white;
+            font-weight: 500;
+            font-family: 'Montserrat', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .form-input[type="file"]::file-selector-button:hover {
+            background-color: #1a1aff;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(48, 48, 255, 0.2);
+        }
+        
+        /* Teks petunjuk di bawah input */
+        .input-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        /* Pesan error */
+        .error-message {
+            color: var(--error-red);
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+            display: none; /* Sembunyikan secara default */
+        }
+
+        /* Tombol Kirim */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--accent-green);
+            color: var(--primary-blue);
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            background-color: #c3ef00;
+        }
+        
+        .submit-btn:disabled {
+            background-color: #e0e0e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Animasi putar untuk hiasan */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Header untuk Logo */
+        .page-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .page-header img {
+            max-height: 48px;
+        }
+
+        .page-header .logo-ruangguru {
+            max-height: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loading-overlay">
+        <span>Mengunggah file...</span>
+    </div>
+    <header class="page-header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Ruang_Guru_logo.svg/1200px-Ruang_Guru_logo.svg.png" alt="Ruangguru Logo" class="logo-ruangguru">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/db/Lambang_Kabupaten_Sarmi.png" alt="Sarmi Logo">
+    </header>
+
+    <div class="form-container">
+        <h2 class="form-title">Tugas 2: RPP AI</h2>
+        <p class="form-description">Kumpulkan tugas RPP (Rencana Pelaksanaan Pembelajaran) dengan Generatif AI dalam format PDF.</p>
+        
+        <form id="rpp-form">
+            
+            <!-- Input Nama -->
+            <div class="input-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" class="form-input" placeholder="Masukkan namamu" required>
+            </div>
+            
+            <!-- Input Email -->
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="contoh@email.com" required>
+            </div>
+            
+            <!-- Dropdown Kelas -->
+            <div class="input-group">
+                <label for="kelas">Pilih Kelas</label>
+                <select id="kelas" name="kelas" class="form-select" required>
+                    <option value="" disabled selected>-- Pilih kelasmu --</option>
+                    <option value="Kelas A">Kelas A</option>
+                    <option value="Kelas B">Kelas B</option>
+                    <option value="Kelas C">Kelas C</option>
+                    <option value="Kelas D">Kelas D</option>
+                    <option value="Kelas E">Kelas E</option>
+                    <option value="Kelas F">Kelas F</option>
+                    <option value="Kelas G">Kelas G</option>
+                    <option value="Kelas H">Kelas H</option>
+                    <option value="Kelas I">Kelas I</option>
+                    <option value="Kelas J">Kelas J</option>
+                    <option value="Kelas K">Kelas K</option>
+                    <option value="Kelas L">Kelas L</option>
+                    <option value="Kelas M">Kelas M</option>
+                    <option value="Kelas N">Kelas N</option>
+                    <option value="Kelas O">Kelas O</option>
+                </select>
+            </div>
+
+            <!-- Input File RPP -->
+            <div class="input-group">
+                <label for="rpp-file">Upload File RPP</label>
+                <input type="file" id="rpp-file" name="rpp-file" class="form-input" accept=".pdf" required>
+                <p class="input-hint">Format file wajib .pdf dan ukuran maksimal 10MB.</p>
+                <p id="file-error" class="error-message"></p>
+            </div>
+
+            <!-- Tombol Kirim -->
+            <button type="submit" class="submit-btn">Kirim Tugas</button>
+
+        </form>
+    </div>
+
+    <script>
+        const rppForm = document.getElementById('rpp-form');
+        const submitButton = rppForm.querySelector('.submit-btn');
+        const fileInput = document.getElementById('rpp-file');
+        const fileError = document.getElementById('file-error');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+
+        // URL Web App dari Google Apps Script
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzF50SFuyog5opx9cs_hYvqywfALxLWXrquUwB2ne7Hqb2e522Zs-cm6jzW2ei1AXcK/exec'; 
+        
+
+        rppForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const file = fileInput.files[0];
+            fileError.style.display = 'none';
+            fileError.textContent = '';
+            
+            // Validasi file sebelum mengirim
+            if (!file) {
+                 fileError.textContent = 'Anda belum memilih file untuk diunggah.';
+                 fileError.style.display = 'block';
+                 return;
+            }
+            if (file.size > maxSize) {
+                fileError.textContent = 'Ukuran file melebihi 10MB. Silakan pilih file yang lebih kecil.';
+                fileError.style.display = 'block';
+                return;
+            }
+            
+            // Tampilkan status loading
+            loadingOverlay.classList.add('visible');
+            submitButton.disabled = true;
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+                const base64Data = reader.result.split(',')[1];
+                const payload = {
+                    nama: document.getElementById('nama').value,
+                    email: document.getElementById('email').value,
+                    kelas: document.getElementById('kelas').value,
+                    fileName: file.name,
+                    mimeType: file.type,
+                    fileData: base64Data
+                };
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: { 'Content-Type': 'application/json' }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('Sukses! ' + data.message);
+                        rppForm.reset();
+                    } else {
+                        throw new Error(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi Kesalahan: ' + error.message);
+                })
+                .finally(() => {
+                    // Sembunyikan status loading
+                    loadingOverlay.classList.remove('visible');
+                    submitButton.disabled = false;
+                });
+            };
+            
+            reader.onerror = (error) => {
+                console.error('File reading error:', error);
+                alert('Gagal membaca file. Silakan coba lagi.');
+                loadingOverlay.classList.remove('visible');
+                submitButton.disabled = false;
+            };
+        });
+    </script>
+</body>
+</html>
